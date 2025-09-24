@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Generator | সিগনেচার জেনারেটর</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Pacifico&family=Caveat:wght@400;700&family=Italianno&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: #e9ecef;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .generator-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .controls input[type="text"],
+        .controls select {
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 16px;
+            min-width: 180px;
+        }
+        
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .controls input[type="range"] {
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            font-family: 'Noto Sans Bengali', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .generate-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .download-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .download-btn:hover {
+            background-color: #218838;
+        }
+        .download-btn:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+        .tip {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .signature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            min-height: 100px;
+        }
+
+        .signature-item {
+            background-color: #fff;
+            padding: 20px 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .signature-item:hover {
+            border-color: #adb5bd;
+        }
+
+        .signature-item.selected {
+            border-color: #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+        
+        .generated-info {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="generator-container">
+        <h2>Signature Generator — নাম লিখলেই সিগনেচার</h2>
+        
+        <div class="controls">
+            <input type="text" id="name-input" placeholder="আপনার নাম লিখুন">
+            <select id="font-family-select">
+                <option value="Italianno">Calligraphy Signature</option>
+                <option value="Satisfy">Satisfy</option>
+                <option value="Dancing Script">Dancing Script</option>
+                <option value="Great Vibes">Great Vibes</option>
+                <option value="Pacifico">Pacifico</option>
+                <option value="Caveat">Caveat</option>
+            </select>
+             <div class="slider-group">
+                <label for="font-size-slider">সাইজ:</label>
+                <input type="range" id="font-size-slider" min="30" max="80" value="50">
+            </div>
+             <div class="slider-group">
+                <label for="spacing-slider">স্পেসিং:</label>
+                <input type="range" id="spacing-slider" min="-5" max="15" value="1">
+            </div>
+        </div>
+        
+        <div>
+            <button class="generate-btn" id="generate-btn">নতুন করে জেনারেট</button>
+            <button class="download-btn" id="download-btn" disabled>Download Selected</button>
+        </div>
+
+        <p class="tip">টিপ: জেনারেট করার পর আপনার পছন্দের সিগনেচারটির উপর ক্লিক করে সেটিকে সিলেক্ট করুন এবং তারপর ডাউনলোড বাটনে ক্লিক করুন।</p>
+
+        <div class="signature-grid" id="signature-grid">
+            </div>
+        
+        <p class="generated-info" id="generated-info"></p>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('name-input');
+        const fontFamilySelect = document.getElementById('font-family-select');
+        const fontSizeSlider = document.getElementById('font-size-slider');
+        const spacingSlider = document.getElementById('spacing-slider');
+        const generateBtn = document.getElementById('generate-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const signatureGrid = document.getElementById('signature-grid');
+        const generatedInfo = document.getElementById('generated-info');
+
+        generateBtn.addEventListener('click', generateSignatures);
+        nameInput.addEventListener('input', generateSignatures);
+        fontFamilySelect.addEventListener('change', generateSignatures);
+        fontSizeSlider.addEventListener('input', generateSignatures);
+        spacingSlider.addEventListener('input', generateSignatures);
+        
+        downloadBtn.addEventListener('click', downloadSelected);
+
+        function generateSignatures() {
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                signatureGrid.innerHTML = '';
+                downloadBtn.disabled = true;
+                generatedInfo.textContent = '';
+                return;
+            }
+
+            signatureGrid.innerHTML = '';
+            downloadBtn.disabled = true;
+            
+            const baseFontFamily = fontFamilySelect.value;
+            const baseFontSize = parseInt(fontSizeSlider.value);
+            const baseSpacing = parseInt(spacingSlider.value);
+            
+            const variations = [
+                { fontWeight: 'normal', fontStyle: 'normal', transform: 'rotate(0deg)', spacing: baseSpacing },
+                { fontWeight: 'bold', fontStyle: 'normal', transform: 'rotate(-1deg)', spacing: baseSpacing + 1 },
+                { fontWeight: 'normal', fontStyle: 'italic', transform: 'rotate(1deg)', spacing: baseSpacing - 1 },
+                { fontWeight: 'bold', fontStyle: 'italic', transform: 'rotate(-2deg)', spacing: baseSpacing + 2 }
+            ];
+
+            variations.forEach(variant => {
+                const item = document.createElement('div');
+                item.className = 'signature-item';
+                item.textContent = name;
+                
+                item.style.fontFamily = `'${baseFontFamily}', cursive`;
+                item.style.fontSize = `${baseFontSize + (Math.random() * 10 - 5)}px`;
+                item.style.fontWeight = variant.fontWeight;
+                item.style.fontStyle = variant.fontStyle;
+                item.style.transform = variant.transform;
+                item.style.letterSpacing = `${variant.spacing}px`;
+
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.signature-item').forEach(el => el.classList.remove('selected'));
+                    item.classList.add('selected');
+                    downloadBtn.disabled = false;
+                });
+
+                signatureGrid.appendChild(item);
+            });
+            
+            generatedInfo.textContent = "Generated as canvas images. আপনি চাইলে ব্রাউজারের রাইট-ক্লিক করে এগুলোকে ছবি (image) হিসেবে সেভ করতে পারেন।";
+        }
+
+        function downloadSelected() {
+            const selectedSignature = document.querySelector('.signature-item.selected');
+            if (!selectedSignature) {
+                alert('প্রথমে একটি সিগনেচার সিলেক্ট করুন।');
+                return;
+            }
+
+            html2canvas(selectedSignature, {
+                backgroundColor: null,
+                scale: 2
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${nameInput.value.trim() || 'signature'}_signature.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+        
+        generateSignatures();
+    </script>
+
+</body>
+</html>
